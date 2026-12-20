@@ -5,6 +5,7 @@ import {
   getEffectiveMarginMm,
 } from './printerProfiles.ts';
 import type {
+  FitAdjustment,
   LayoutSettings,
   Orientation,
   PackedPage,
@@ -487,4 +488,53 @@ export function packPages(photos: PhotoRecord[], settings: LayoutSettings): Pack
     usableH,
     lowResCount,
   };
+}
+
+/**
+ * 当最后一页仅溢出 1～3 张照片时，自动寻找最大可用的整数毫米微缩尺寸，
+ * 以便用户一键把所有照片刚好塞进上一页，节省一张 A4 贴纸。
+ */
+export function findFitFewerPagesAdjustment(
+  photos: PhotoRecord[],
+  settings: LayoutSettings
+): FitAdjustment | null {
+  const current = packPages(photos, settings);
+  if (current.pages.length < 2) return null;
+
+  const overflowCount = current.pages[current.pages.length - 1].items.length;
+  if (overflowCount < 1 || overflowCount > 3) return null;
+
+  const targetPages = current.pages.length - 1;
+
+  for (let factor = 0.98; factor >= 0.72 - EPS; factor -= 0.02) {
+    const landscapeWidthMm = Math.max(25, Math.round(settings.landscapeWidthMm * factor));
+    const portraitHeightMm = Math.max(25, Math.round(settings.portraitHeightMm * factor));
+    const squareSizeMm = Math.max(25, Math.round(settings.squareSizeMm * factor));
+
+    if (
+      landscapeWidthMm === settings.landscapeWidthMm &&
+      portraitHeightMm === settings.portraitHeightMm &&
+      squareSizeMm === settings.squareSizeMm
+    ) {
+      continue;
+    }
+
+    const trial = packPages(photos, {
+      ...settings,
+      landscapeWidthMm,
+      portraitHeightMm,
+      squareSizeMm,
+    });
+    if (trial.pages.length <= targetPages) {
+      return {
+        landscapeWidthMm,
+        portraitHeightMm,
+        squareSizeMm,
+        targetPages: trial.pages.length,
+        overflowCount,
+      };
+    }
+  }
+
+  return null;
 }

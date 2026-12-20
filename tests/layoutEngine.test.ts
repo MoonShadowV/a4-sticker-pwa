@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { computeStickerMetrics, packPages } from '../src/core/layoutEngine.ts';
+import {
+  computeStickerMetrics,
+  findFitFewerPagesAdjustment,
+  packPages,
+} from '../src/core/layoutEngine.ts';
 import { DEFAULT_SETTINGS } from '../src/core/printerProfiles.ts';
 import type { LayoutSettings, PhotoRecord } from '../src/core/types.ts';
 
@@ -99,6 +103,32 @@ describe('layoutEngine', () => {
     const settings: LayoutSettings = { ...DEFAULT_SETTINGS, printerMode: 'l8168-3mm', packMode: 'shelf' };
     const res = packPages(photos, settings);
     assertNoOverlapAndInBounds(res, 28, 3, 207, 3, 294);
+  });
+
+  it('packs 28 mixed photos inside generic 5mm bounds with zero overlaps', () => {
+    const photos = make28MixedPhotos();
+    const settings: LayoutSettings = { ...DEFAULT_SETTINGS, printerMode: 'generic-5mm', packMode: 'maxrects' };
+    const res = packPages(photos, settings);
+    assertNoOverlapAndInBounds(res, 28, 5, 205, 5, 292);
+  });
+
+  it('suggests a minimal resize when only 1-3 photos spill onto an extra page', () => {
+    const photos = make28MixedPhotos();
+    const settings: LayoutSettings = { ...DEFAULT_SETTINGS, printerMode: 'l8168-3mm', packMode: 'maxrects' };
+    const initial = packPages(photos, settings);
+    expect(initial.pages.length).toBe(2);
+    const suggestion = findFitFewerPagesAdjustment(photos, settings);
+    expect(suggestion).not.toBeNull();
+    if (suggestion) {
+      const fitted = packPages(photos, {
+        ...settings,
+        landscapeWidthMm: suggestion.landscapeWidthMm,
+        portraitHeightMm: suggestion.portraitHeightMm,
+        squareSizeMm: suggestion.squareSizeMm,
+      });
+      assertNoOverlapAndInBounds(fitted, 28, 3, 207, 3, 294);
+      expect(fitted.pages.length).toBe(suggestion.targetPages);
+    }
   });
 
   it('flags low-resolution photos below 180 PPI', () => {

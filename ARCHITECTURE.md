@@ -19,8 +19,12 @@
 
 ## 3. 五层工程架构
 1. **交互与状态层**（`src/App.tsx`, `src/components/*`）
-   - React + TypeScript + Tailwind CSS，移动端竖屏优先，桌面端自动双栏。
-   - `PagePreview` 只渲染 `320px` 缩略图，严禁把 48MP 原图挂进 DOM。
+   - React + TypeScript + Tailwind CSS，移动端竖屏优先，采用「**常驻 A4 实时画布 + 横向缩略图条 + 底部非模态半屏抽屉（`照片 / 尺寸 / 版式 / 打印`）**」三层结构，避免盲调与页面跳动。
+   - 桌面端为「左侧居中大视野画布 + 右侧 4 标签紧凑面板」。
+   - **去黑话与公开隐私规范**：主界面面向普通用户，不展示 `MozJPEG`/`Lanczos3`/`WASM`/`ICC` 等工程术语；仓库严禁出现本机路径、用户名、局域网 IP 或统计脚本。
+   - **防误触**：删除单张与清空草稿均提供 5 秒「撤销」恢复（延迟 `URL.revokeObjectURL` 与 IndexedDB 删除直到撤销窗口结束）。
+   - **一键塞满页**：末页仅溢出 1～3 张时，调用 `findFitFewerPagesAdjustment` 提供一键微缩塞入上一页。
+   - `PagePreview` 只渲染 `320px` 缩略图，严禁把 48MP 原图挂进 DOM；所有帮助说明收纳在 `HelpModal` 中。
 2. **本地持久化层**（`src/core/draftStore.ts` + `localStorage`）
    - IndexedDB 持久化选中照片 `Blob` 与单张微调参数，防止 iOS 切后台杀进程丢失草稿。
 3. **纯计算领域层**（`src/core/printerProfiles.ts`, `src/core/layoutEngine.ts`）

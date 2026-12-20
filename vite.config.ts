@@ -14,9 +14,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/*.png'],
       manifest: {
-        name: '手帐 A4 贴纸排版 · L8168',
+        name: '手帐照片排版 · A4 贴纸',
         short_name: '手帐排版',
-        description: '专为爱普生 L8168 与 5×7cm 手帐格子设计的离线 A4 照片贴纸排版工具',
+        description: '纯本地离线的 A4 照片贴纸排版工具，专为手帐格子与高质量照片打印设计',
         theme_color: '#faf8f5',
         background_color: '#faf8f5',
         display: 'standalone',

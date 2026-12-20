@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg-app: #f4f1ec;
+  --bg-app: #f3f0ea;
   --bg-panel: #ffffff;
   --bg-soft: #faf8f5;
   --border: #e5dfd5;
   --border-strong: #d3c9ba;
-  --text: #2f2a24;
-  --text-muted: #756c61;
+  --text: #2c2721;
+  --text-muted: #766d62;
   --accent: #b85d3b;
   --accent-hover: #9f4b2c;
-  --accent-soft: #fdf2ed;
+  --accent-soft: #fcf1ec;
   --danger: #c44536;
 }
 
@@ -24,7 +24,7 @@ body,
 #root {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  height: 100%;
   background: var(--bg-app);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -37,14 +37,37 @@ input[type="range"] {
 
 .journal-ruled-bg {
   background-color: #fffef9;
-  background-image: linear-gradient(to bottom, transparent 19px, #ece6da 20px);
-  background-size: 100% 20px;
-}
-
-.pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background-image: linear-gradient(to bottom, transparent 17px, #ebe5d8 18px);
+  background-size: 100% 18px;
 }
 
 .pt-safe {
-  padding-top: max(0.65rem, env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-enter {
+  animation: sheetSlideUp 0.18s ease-out;
 }

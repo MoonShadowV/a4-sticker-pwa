@@ -1,4 +1,4 @@
-export type PrinterMode = 'l8168-3mm' | 'l8168-borderless' | 'custom';
+export type PrinterMode = 'l8168-3mm' | 'l8168-borderless' | 'generic-5mm' | 'custom';
 export type TargetPpi = 300 | 360;
 export type PackMode = 'maxrects' | 'shelf';
 export type GuideStyle = 'dashed' | 'corners' | 'none';
@@ -104,11 +104,20 @@ export interface ExportPageResult {
   filename: string;
 }
 
+export interface FitAdjustment {
+  landscapeWidthMm: number;
+  portraitHeightMm: number;
+  squareSizeMm: number;
+  targetPages: number;
+  overflowCount: number;
+}
+
 export interface ExportProgress {
   phase: 'preparing' | 'sticker' | 'encoding' | 'done';
   pageNum: number;
   totalPages: number;
   stickerIndex: number;
   totalStickersInPage: number;
+  percent: number;
   message: string;
 }

@@ -154,17 +154,21 @@ export async function generateExportPages(
   const client = new PipelineWorkerClient();
   const results: ExportPageResult[] = [];
   const totalPages = packed.pages.length;
+  const totalStickersAll = packed.pages.reduce((s, p) => s + p.items.length, 0);
+  let completedStickers = 0;
 
   try {
     for (let pIdx = 0; pIdx < totalPages; pIdx++) {
       const page = packed.pages[pIdx];
+      const basePct = Math.round((completedStickers / Math.max(1, totalStickersAll)) * 90);
       onProgress?.({
         phase: 'preparing',
         pageNum: page.pageNum,
         totalPages,
         stickerIndex: 0,
         totalStickersInPage: page.items.length,
-        message: `正在初始化第 ${page.pageNum}/${totalPages} 页画布（${pageW}×${pageH}px · ${settings.targetPpi} PPI）…`,
+        percent: basePct,
+        message: `正在准备第 ${page.pageNum} / ${totalPages} 页画布…`,
       });
 
       await client.send({
@@ -177,13 +181,15 @@ export async function generateExportPages(
 
       for (let i = 0; i < page.items.length; i++) {
         const st = page.items[i];
+        const pct = Math.round(((completedStickers + i) / Math.max(1, totalStickersAll)) * 90);
         onProgress?.({
           phase: 'sticker',
           pageNum: page.pageNum,
           totalPages,
           stickerIndex: i + 1,
           totalStickersInPage: page.items.length,
-          message: `第 ${page.pageNum}/${totalPages} 页 · 正在精修第 ${i + 1}/${page.items.length} 张照片…`,
+          percent: Math.max(4, pct),
+          message: `正在排版第 ${page.pageNum} 页（${i + 1} / ${page.items.length} 张）…`,
         });
 
         const targetImgW = Math.max(1, Math.round(st.rawImgW * pxPerMm));
@@ -220,16 +226,16 @@ export async function generateExportPages(
         );
       }
 
+      completedStickers += page.items.length;
+      const encPct = Math.min(98, Math.round(90 + ((pIdx + 0.5) / totalPages) * 10));
       onProgress?.({
         phase: 'encoding',
         pageNum: page.pageNum,
         totalPages,
         stickerIndex: page.items.length,
         totalStickersInPage: page.items.length,
-        message:
-          settings.exportFormat === 'jpeg'
-            ? `第 ${page.pageNum}/${totalPages} 页 · MozJPEG 4:4:4 编码并写入 ${settings.targetPpi} DPI 与 sRGB ICC…`
-            : `第 ${page.pageNum}/${totalPages} 页 · 无损 PNG 编码并写入 ${settings.targetPpi} DPI…`,
+        percent: encPct,
+        message: `正在生成第 ${page.pageNum} 页高清图片…`,
       });
 
       const finished = await client.send({
@@ -256,8 +262,7 @@ export async function generateExportPages(
         throw new Error('意外的 Worker 返回类型');
       }
 
-      const modeTag = settings.printerMode === 'l8168-borderless' ? '无边距' : '3mm';
-      const filename = `手帐L8168_${modeTag}_${settings.targetPpi}DPI_第${page.pageNum}页.${ext}`;
+      const filename = `手帐贴纸_A4_${settings.targetPpi}DPI_第${page.pageNum}页.${ext}`;
       results.push({
         pageNum: page.pageNum,
         stickerCount: page.items.length,
@@ -277,6 +282,7 @@ export async function generateExportPages(
       totalPages,
       stickerIndex: 0,
       totalStickersInPage: 0,
+      percent: 100,
       message: '全部成品图生成完成',
     });
 
